@@ -2,7 +2,7 @@
 
 A learning and portfolio project: differential expression between NPM1-mutated and NPM1-wild-type acute myeloid leukaemia using Beat AML 2.0 RNA-seq counts, connected to menin inhibitor biology. The session-by-session log, with every number and decision, is in [LEARNING.md](LEARNING.md).
 
-**Project web page:** a static site in `docs/` (overview, key figures, and a gene lookup for any gene), served by GitHub Pages once the repo is public. To preview it locally, run `python3 -m http.server --directory docs` and open http://localhost:8000.
+**Project web page:** https://nutthapat-sumanont.github.io/npm1-aml-transcriptomics/ (overview, key figures, and a gene lookup for any gene), built from `docs/` by GitHub Pages. To preview it locally, run `python3 -m http.server --directory docs` and open http://localhost:8000.
 
 ## Summary
 
