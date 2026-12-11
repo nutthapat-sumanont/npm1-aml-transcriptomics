@@ -20,6 +20,7 @@ Each session has one number, used in this log, CLAUDE.md and the script headers.
 | 12 | 2026-10-27 | Final session: README results, clean run, renv, TCGA in the gene lookup | `run_all.R`, `12_build_site.R`, `setup/renv_snapshot.R` | #11 |
 | 13 | 2026-10-28 | Optional: NPM1 classifier (LASSO, nested CV, locked test in TCGA) | `13_classifier.R` | #12 |
 | 14 | 2026-10-28 | Optional: paper figures and supplementary tables | `14_paper_figures.R` | #13 |
+| 15 | 2026-12-11 | v2: LSC17 stem-cell score vs survival (Beat AML, repeated in TCGA-LAML); README rewrite, report, interview guide | `15_lsc17_survival.R` | none yet (branch `v2-lsc17-survival`, not merged) |
 
 Three early commit messages carry the wrong number. They were already pushed, so they were left as they are rather than rewriting history:
 - `bb97e57` says "Session 6" but belongs to Session 7 (TCGA).
@@ -63,6 +64,8 @@ One row per finding, with the number to remember and the figure that shows it (a
 | 13 | A LASSO model predicts NPM1 status from expression | 33 genes; nested CV AUC 0.985 (10 repeats, 0.984 to 0.987); 5 genes already 0.976 | `13_classifier_roc.png` |
 | 13 | The locked model holds up in TCGA-LAML | AUC 0.996 (95% CI 0.989 to 1.000); 108 of 111 called correctly | `13_classifier_roc.png` |
 | 13 | HOXA9 + CD34 alone: good, but worse | CV AUC 0.950; TCGA 0.966 (0.934 to 0.997), 103 of 111; paired DeLong p = 0.046 | `13_classifier_roc.png` |
+| 15 | A high LSC17 score goes with shorter survival, in both cohorts | Beat AML 3-yr OS 33% vs 55%, HR 1.84 (1.30 to 2.61); TCGA 19% vs 49%, HR 2.19 (1.38 to 3.48) | `15_lsc17_km.png` |
+| 15 | ...but it adds little once genetic risk is known | per SD after age + risk: HR 1.16 (0.92 to 1.48) Beat AML, 1.28 (0.94 to 1.74) TCGA; C 0.718 to 0.717 and 0.714 to 0.726 | `15_lsc17_forest.png` |
 
 ## Candidate limitations and next steps (updated in Session 12, all sessions; Session 13 added)
 
@@ -1298,3 +1301,64 @@ Done in a fresh clone of this branch with no `data/`, and with every generated f
 - *`results/paper/figure_plan.md`* is kept as the approved plan with a status line; the changes from it are the ones listed here.
 - *Extra output:* `results/sessionInfo_14_paper_figures.txt`, and one line in the CLAUDE.md decisions list (not asked; earlier sessions did the same) with the paper colours and the 0.90 correction. This session's own commits don't touch README or `docs/`; the README and `docs/results.html` changes in the branch come from merging main (`b959209`).
 - *Merged main into the branch* (`git pull origin main`) before the pull request was merged. The only conflict was at the end of LEARNING.md, where main added the Number check note under Session 13 and this branch added the Session 14 entry; both kept, Number check first.
+
+## Session 15 (2026-12-11, v2): a leukaemic stem cell score and survival (`scripts/15_lsc17_survival.R`)
+
+**Headline.** The published LSC17 score (Ng et al., *Nature* 2016) picks out patients who die sooner, in Beat AML and again in TCGA-LAML, but most of what it knows is already in the genetic risk group. Also new: a short README for a 3-minute read, the old README kept whole as `REPORT.md`, and `INTERVIEW_GUIDE.md`. All on branch `v2-lsc17-survival`, not merged.
+
+**What we did, step by step**
+1. **Picked a fair test.** A published score with fixed genes and weights, so nothing is fitted to our data. The 2016 weights were checked against the table in Vasseur et al. (*Blood Advances* 2023). All 17 genes match by Ensembl ID, including the renamed KIAA0125/FAM30A, NGFRAP1/BEX3, GPR56/ADGRG1 and C19orf77/SMIM24.
+2. **Scored Beat AML.** Blind VST of the 276 main-cohort samples (genes with at least 10 reads in at least 100 samples, the 17 always kept), score = weighted sum, split at the cohort median as Ng et al. did, and also used per 1 SD.
+3. **Sanity checks before survival.** Score higher in adverse risk and lower in NPM1-mutated AML (a CD34-low disease). Both passed in Beat AML.
+4. **Survival** with the Session 9 definitions (275 patients, 133 deaths): Kaplan-Meier, then Cox models adding age, then the ELN 2017 risk group (favorable, intermediate, adverse only), then NPM1-mutated patients only.
+5. **Repeated it in TCGA-LAML.** GDC STAR counts for the 111 Session 7 main-cohort patients, VST with the same rule scaled to 31 samples, overall survival from cBioPortal `laml_tcga_pub` (75 deaths), and TCGA cytogenetic risk in place of ELN 2017 (TCGA has no ELN 2017 call).
+6. **Linked it to the NEK10/FTO/USP44 subgroup** (Beat AML only).
+7. **Rewrote the docs.** New short README, `REPORT.md` (the old README plus a Session 15 section), `INTERVIEW_GUIDE.md`.
+
+**Key numbers**
+
+| | Beat AML | TCGA-LAML |
+|---|---|---|
+| Patients, deaths | 275, 133 | 111, 75 |
+| Score vs risk group (Spearman) | 0.65, p = 3e-32 | 0.61, p = 2e-12 |
+| NPM1-mutated vs wild-type (median diff, SD units) | -0.63, p = 1e-4 | -0.30, p = 0.41 |
+| 3-year OS, high vs low half | 33% vs 55% (log-rank p = 0.0005) | 19% vs 49% (p = 0.0007) |
+| Median OS, high vs low | 13.8 months vs not reached | 11.0 vs 30.6 months |
+| HR high vs low | 1.84 (1.30 to 2.61) | 2.19 (1.38 to 3.48) |
+| HR per SD | 1.38 (1.17 to 1.63) | 1.66 (1.31 to 2.10) |
+| + age | 1.34 (1.12 to 1.61) | 1.43 (1.11 to 1.84) |
+| + age + risk group | 1.16 (0.92 to 1.48), p = 0.21, n 261 | 1.28 (0.94 to 1.74), p = 0.11, n 109 |
+| Harrell's C, age + risk without vs with score | 0.718 vs 0.717 (LRT p = 0.21) | 0.714 vs 0.726 (LRT p = 0.11) |
+| NPM1-mutated only, + age | 1.70 (1.21 to 2.39), n 100, 44 deaths | 2.39 (1.20 to 4.74), n 31, 22 deaths |
+| NPM1-mutated only, + age + FLT3-ITD | 1.32 (0.88 to 1.97) | 3.45 (1.52 to 7.83) |
+| Proportional hazards p (score term) | 0.06 | 0.02 |
+
+- Genes that move the score most in Beat AML: DNMT3B, CD34, NGFRAP1 (BEX3), GPR56 (ADGRG1).
+- Not higher in the primitive-like NEK10/FTO/USP44-high group (median 0.79 vs 0.96, Wilcoxon p = 0.02; Spearman with the core score -0.07).
+
+**What I should understand**
+- *A fixed score is a fair test.* If I had picked genes that predict survival in Beat AML and then tested them on Beat AML, they would look better than they are (overfitting). A score fixed in 2016 can't be tuned to our data.
+- *"Predicts survival" vs "adds to what we know".* The score clearly separates good and bad outcomes. But doctors already have the genetic risk group, and the two overlap a lot (correlation about 0.6). The useful question is whether the score adds anything on top, and here the answer is "a little, not clearly".
+- *Replication is the strongest evidence in this session.* Same direction, similar size, different hospital, different machines, different survival source.
+- *Small subgroups give wild numbers.* The TCGA NPM1-mutated HR of 3.45 comes from 22 deaths and three terms in the model. Its interval runs from 1.5 to 7.8. Don't quote it as a finding.
+- *A failed check is still a result.* In TCGA the score is barely lower in NPM1-mutated AML. That's said in the README rather than hidden.
+
+**Open questions**
+1. Does the score add to ELN 2022 (not 2017) in a cohort where everyone got intensive chemotherapy, as in Vasseur et al.?
+2. Would a version of the score re-weighted for RNA-seq (rather than microarray and NanoString) do better? This would need a separate training cohort to stay fair.
+3. Why is the NPM1 difference much smaller in TCGA? Possibly only 31 NPM1-mutated patients, or a different case mix of risk groups.
+
+**Limitations**
+- Treatment isn't modelled in either cohort, so this is exploratory.
+- The risk group differs between cohorts (ELN 2017 vs cytogenetic risk), so the adjusted HRs aren't directly comparable.
+- Proportional hazards is borderline in Beat AML and fails for the TCGA score term, so a single HR is a rough average over time.
+
+**Deviations**
+- *Session number.* The prompt for this session didn't give one, so I used 15, the next free number.
+- *No approval stops.* CLAUDE.md asks me to check scientific choices with you before acting. This was a background job with no messages until 22 Dec, so I made the choices myself and kept everything on a branch for your review: the median split (Ng et al.'s rule), per-SD scaling, ELN 2017 limited to three levels (dropping unclassified patients), TCGA cytogenetic risk in place of ELN, and the low-count rule scaled to cohort size.
+- *Added after seeing results.* The NPM1-mutated + age + FLT3-ITD model was added after the first run, to match the Session 9 convention. It's reported alongside the age-only model, not instead of it.
+- *Software.* The r2u server (eddelbuettel.github.io) wasn't reachable, so this session ran on R 4.3.3 with Ubuntu's own packages (DESeq2 1.42.0, survival 3.5-8) instead of the `renv.lock` versions. `renv.lock` wasn't updated. `results/sessionInfo_15_lsc17.txt` records what ran.
+- *TCGA came second.* The GDC and cBioPortal servers were blocked at first, so the TCGA part is wrapped so the script still runs without them. Once access was allowed it ran in full; all numbers above are from that run.
+- *README split.* The old README became `REPORT.md` (unchanged apart from the new section, its title and intro, the script table row, a software note, references, and the AI use section moved to the README). The new README is about 1,100 words.
+- *Not done:* no pull request opened and nothing merged (waiting for your review), `docs/` (the web page) not updated, `run_all.R` not rerun end to end (only script 15 ran; it's listed in `run_all.R` after 14).
+

@@ -56,8 +56,8 @@ save_fig <- function(p, file, w = 7, h = 5) {
 }
 
 # ---- 1. The 17 genes and their weights ----------------------------------------
-# Weights from Ng et al., Nature 2016 (540:433), as reprinted in Bataller et al.
-# (ALFA study, PMC10410128). Positive weight = higher expression pushes the
+# Weights from Ng et al., Nature 2016 (540:433), as reprinted in Vasseur et al.,
+# Blood Advances 2023 (ALFA study, doi 10.1182/bloodadvances.2023010155). Positive weight = higher expression pushes the
 # score up (more stem-like); negative weight pushes it down.
 lsc17 <- data.frame(
   gene_2016 = c("DNMT3B", "ZBTB46", "NYNRIN", "ARHGAP22", "LAPTM4B", "MMRN1",

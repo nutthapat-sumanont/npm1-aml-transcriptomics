@@ -1,3 +1,5 @@
 "cohort","check","estimate","p"
 "Beat AML","NPM1-mutated vs wild-type (Wilcoxon)",-0.62719817629212,0.000142258074878405
 "Beat AML","Trend across risk groups (Spearman, Fav < Int < Adv)",0.64588572247856,2.52463767544134e-32
+"TCGA-LAML","NPM1-mutated vs wild-type (Wilcoxon)",-0.294970537905987,0.409430314564449
+"TCGA-LAML","Trend across risk groups (Spearman, Fav < Int < Adv)",0.608621696285616,2.21088339432739e-12
