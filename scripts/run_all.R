@@ -15,6 +15,7 @@
 # because 12 copies its ROC figure into docs/figures/.
 # Session 14 added 14_paper_figures.R (paper figures and supplementary
 # workbook from results/ only), last because it reads what 04 to 13 wrote.
+# Session 15 added 15_lsc17_survival.R (reads 02, 08 and 10 outputs).
 
 scripts <- c(
   "scripts/01_download.R",           # Beat AML 2.0 files into data/
@@ -31,7 +32,8 @@ scripts <- c(
   "scripts/11_fto_locus.R",          # FTO vs IFEX9 in TCGA coverage (recount3)
   "scripts/13_classifier.R",         # LASSO NPM1 classifier, nested CV, locked test in TCGA
   "scripts/12_build_site.R",         # data files for the web page in docs/ (copies 13's figure)
-  "scripts/14_paper_figures.R"       # paper figures (figures/paper/) and supplementary tables (results/paper/)
+  "scripts/14_paper_figures.R",      # paper figures (figures/paper/) and supplementary tables (results/paper/)
+  "scripts/15_lsc17_survival.R"      # LSC17 stem-cell score vs survival (TCGA part optional)
 )
 
 if (!file.exists("CLAUDE.md")) stop("Run this from the repo root")
